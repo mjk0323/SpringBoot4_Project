@@ -4,11 +4,13 @@ import com.inspirecamp7.myspringbootproject4.exception.BusinessException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
+import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -16,6 +18,7 @@ import java.util.Map;
 @Slf4j
 public class DefaultExceptionAdvice {
 
+    //ResponseEntity = status code + header + body
     @ExceptionHandler(BusinessException.class)
     public ResponseEntity<ErrorObject> handleResourceNotFoundException(BusinessException ex) {
         ErrorObject errorObject = new ErrorObject();
