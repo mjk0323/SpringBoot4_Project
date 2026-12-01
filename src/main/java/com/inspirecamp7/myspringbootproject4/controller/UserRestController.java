@@ -5,6 +5,7 @@ import com.inspirecamp7.myspringbootproject4.exception.BusinessException;
 import com.inspirecamp7.myspringbootproject4.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -42,9 +43,7 @@ public class UserRestController {
         Optional<UserEntity> optionalUser = userRepository.findById(id);
         // orElseThrow(Supplier) T get() : () -> T
         // X extends Throwable
-        UserEntity user = optionalUser.orElseThrow(
-                () -> new BusinessException("User Not Found", HttpStatus.NOT_FOUND)
-        );
+        UserEntity user = getOrElseThrow(optionalUser);
         return user;
 
 //        이렇게 한 줄로도 가능
@@ -52,9 +51,31 @@ public class UserRestController {
 //                .orElseThrow(()->new BusinessException("User Not Found", HttpStatus.NOT_FOUND));
     }
 
+    private static UserEntity getOrElseThrow(Optional<UserEntity> optionalUser) {
+        return optionalUser.orElseThrow(
+                () -> new BusinessException("User Not Found", HttpStatus.NOT_FOUND));
+    }
+
     @GetMapping("/{email}/")
     public UserEntity getUserByEmail(@PathVariable String email){
-        return userRepository.findByEmail(email)
-                .orElseThrow(() -> new BusinessException("User Not Found", HttpStatus.NOT_FOUND));
+        return getOrElseThrow(userRepository.findByEmail(email));
+    }
+
+    @PatchMapping("/{email}/")
+    public UserEntity updateUser(@PathVariable String email, @RequestBody UserEntity userDetail){
+        UserEntity userByEmail = getOrElseThrow(userRepository.findByEmail(email));
+        //setter method 호출
+        userByEmail.setName(userDetail.getName());
+        return userRepository.save(userByEmail);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> deleteUser(@PathVariable Long id) {
+        UserEntity user = getOrElseThrow(userRepository.findById(id));
+        userRepository.delete(user);
+        //userRepository.deleteById(id);
+
+        //return ResponseEntity.ok(user);
+        return ResponseEntity.ok("Id = " + id + " User가 삭제 되었습니다.");
     }
 }
